@@ -1,0 +1,25 @@
+{
+  "name": "velora-server",
+  "version": "1.0.0",
+  "description": "Backend API for the Velora fitness tracking platform",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "fitness",
+    "velora",
+    "nodejs",
+    "express",
+    "graphql"
+  ],
+  "author": "Velora Team",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
