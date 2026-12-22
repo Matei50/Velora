@@ -3,7 +3,9 @@ import 'dotenv/config';
 const requiredVariables = [
     'PORT',
     'NODE_ENV',
-    'CORS_ORIGIN'
+    'CORS_ORIGIN',
+    'DB_STORAGE',
+    'DB_TEST_STORAGE'
 ];
 
 for (const variable of requiredVariables) {
@@ -25,5 +27,7 @@ if (!['development', 'test', 'production'].includes(process.env.NODE_ENV)) {
 export const config = {
     port,
     nodeEnv: process.env.NODE_ENV,
-    corsOrigin: process.env.CORS_ORIGIN
+    corsOrigin: process.env.CORS_ORIGIN,
+    dbStorage: process.env.DB_STORAGE,
+    dbTestStorage: process.env.DB_TEST_STORAGE
 };
