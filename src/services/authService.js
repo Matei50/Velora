@@ -2,6 +2,8 @@ import bcrypt from 'bcrypt';
 import { sequelize, User, UserProfile } from '../db/models/index.js';
 import { generateToken } from '../auth/jwt.js';
 
+export class InvalidCredentialsError extends Error {}
+
 export async function register({ email, password, displayName }) {
   email = email.trim().toLowerCase();
   displayName = displayName.trim();
@@ -27,20 +29,19 @@ export async function register({ email, password, displayName }) {
 }
 
 
-
 export async function login({ email, password }) {
   email = email.trim().toLowerCase();
 
   const user = await User.findOne({ where: { email } });
 
   if (!user || Buffer.byteLength(password) > 72) {
-    throw new Error('Invalid email or password.');
+    throw new InvalidCredentialsError('Invalid email or password.');  
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
 
   if (!passwordMatches) {
-    throw new Error('Invalid email or password.');
+    throw new InvalidCredentialsError('Invalid email or password.');  
   }
 
   return { token: generateToken(user.id) };
