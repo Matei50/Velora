@@ -15,8 +15,8 @@ app.use(cors({
 app.all('/graphql', createHandler({
     schema,
     context: async (req) => ({
-      currentUser: await getUserFromRequest(req.raw),
-    loaders: createLoaders(),
+        currentUser: await getUserFromRequest(req.raw),
+        loaders: createLoaders(),
     }),
 }));
 
