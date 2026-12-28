@@ -56,3 +56,11 @@ export function getFollowing(user) {
     joinTableAttributes: [],
   });
 }
+
+
+export function getFollowers(user) {
+  return user.getFollowers({
+    attributes: ['id'],
+    joinTableAttributes: [],
+  });
+}

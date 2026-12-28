@@ -11,6 +11,7 @@ import updateMyProfileMutation from './mutations/updateMyProfileMutation.js';
 import followUserMutation from './mutations/followUserMutation.js';
 import unfollowUserMutation from './mutations/unfollowUserMutation.js';
 import myFollowingQuery from './queries/myFollowingQuery.js';
+import myFollowersQuery from './queries/myFollowersQuery.js';
 
 const QueryType = new GraphQLObjectType({
     name: 'Query',
@@ -22,6 +23,7 @@ const QueryType = new GraphQLObjectType({
         me: meQuery,
         userProfile: userProfileQuery,
         myFollowing: myFollowingQuery,
+        myFollowers: myFollowersQuery
     }
 });
 
