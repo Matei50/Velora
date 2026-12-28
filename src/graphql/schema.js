@@ -27,7 +27,8 @@ const MutationType = new GraphQLObjectType({
   fields: {
     register: registerMutation,
     login: loginMutation,
-  },
+    updateMyProfile: updateMyProfileMutation
+  }
 });
 
 
