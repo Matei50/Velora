@@ -33,3 +33,19 @@ export async function followUser(followerId, targetUserId){
         throw error;
     }
 }
+
+
+export async function unfollowUser(followerId, targetUserId){
+    const deleted = await Follow.destroy({
+        where: { followerId, followedId: targetUserId },
+    });
+
+    if (deleted === 0) {
+        throw new GraphQLError('You do not follow this user.', {
+            extensions: { code: 'NOT_FOUND' },
+        });
+    }
+
+    return true;
+}
+
