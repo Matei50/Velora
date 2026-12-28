@@ -49,3 +49,10 @@ export async function unfollowUser(followerId, targetUserId){
     return true;
 }
 
+
+export function getFollowing(user) {
+  return user.getFollowing({
+    attributes: ['id'],
+    joinTableAttributes: [],
+  });
+}
