@@ -7,6 +7,7 @@ import registerMutation from './mutations/registerMutation.js';
 import loginMutation from './mutations/loginMutation.js';
 import meQuery from './queries/meQuery.js';
 import userProfileQuery from './queries/userProfileQuery.js';
+import updateMyProfileMutation from './mutations/updateMyProfileMutation.js';
 
 
 const QueryType = new GraphQLObjectType({
