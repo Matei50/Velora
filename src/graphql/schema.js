@@ -8,6 +8,7 @@ import loginMutation from './mutations/loginMutation.js';
 import meQuery from './queries/meQuery.js';
 import userProfileQuery from './queries/userProfileQuery.js';
 import updateMyProfileMutation from './mutations/updateMyProfileMutation.js';
+import followUserMutation from './mutations/followUserMutation.js';
 
 
 const QueryType = new GraphQLObjectType({
@@ -28,7 +29,8 @@ const MutationType = new GraphQLObjectType({
   fields: {
     register: registerMutation,
     login: loginMutation,
-    updateMyProfile: updateMyProfileMutation
+    updateMyProfile: updateMyProfileMutation,
+    followUser: followUserMutation,
   }
 });
 
