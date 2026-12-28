@@ -5,6 +5,9 @@ import {
 } from 'graphql';
 import registerMutation from './mutations/registerMutation.js';
 import loginMutation from './mutations/loginMutation.js';
+import meQuery from './queries/meQuery.js';
+import userProfileQuery from './queries/userProfileQuery.js';
+import updateMyProfileMutation from './mutations/updateMyProfileMutation.js';
 
 
 const QueryType = new GraphQLObjectType({
@@ -13,7 +16,9 @@ const QueryType = new GraphQLObjectType({
         health: {
             type: GraphQLString,
             resolve: () => 'OK'
-        }
+        },
+        me: meQuery,
+        userProfile: userProfileQuery
     }
 });
 
@@ -23,7 +28,8 @@ const MutationType = new GraphQLObjectType({
   fields: {
     register: registerMutation,
     login: loginMutation,
-  },
+    updateMyProfile: updateMyProfileMutation
+  }
 });
 
 
