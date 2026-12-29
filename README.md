@@ -35,7 +35,8 @@ Velora is a fitness and social tracking platform.
 | Authentication | JWT, bcrypt |
 | Nested data | DataLoader |
 | Demo data | `@faker-js/faker` |
-| Planned | Jest, Supertest, React, Vite, `graphql-ws`, Docker Compose |
+| Testing | Jest, Supertest |
+| Planned | React, Vite, `graphql-ws`, Docker Compose |
 
 ## Architecture
 
@@ -56,7 +57,7 @@ flowchart LR
 | Location | Responsibility |
 | --- | --- |
 | `src/server.js`, `src/app.js` | Start the HTTP server and configure the GraphQL handler, CORS and request context. |
-| `src/config/env.js` | Read and validate environment settings. |
+| `src/config/env.cjs` | Read and validate environment settings. |
 | `src/auth/` | Sign and verify tokens, load the current user and enforce access rules. |
 | `src/graphql/` | Define the schema, inputs, output types, queries, mutations and loaders. |
 | `src/services/` | Register and authenticate users, update profiles and manage follows. |
@@ -249,6 +250,9 @@ Check `errors[0].extensions.code`, even when the HTTP response is `200 OK`.
 ### Flow A: Account, profile and follow
 
 **P1 · Altair walkthrough** — `Register` → `Login` → `UpdateMyProfile` → `FollowUser` → `MyFollowing`.
+
+[Import the Flow A collection in Altair](docs/altair/flow-a.agc)
+
 
 Use a running API and a seeded database in the **same environment**. The steps below use development. Keep the GraphQL operation in the **Query** pane and the JSON in **Variables**. Use `{}` for operations that declare no variables. If you repeat the walkthrough, choose a new email for the new account.
 
@@ -464,15 +468,28 @@ The Altair endpoint stays the same. The server environment, not the Altair tab, 
 | Migrations and identity seed | All three migrations and the seeder ran on `test.sqlite`. |
 | Seed data | 1 admin, 49 regular users, 50 profiles, 100 follows, 0 self-follows and 0 duplicate pairs. |
 | Reset | `npm run db:reset -- --env test` rebuilt the schema and reran the seeder. |
-| Access guards | Nine direct assertions passed for authentication, role and ownership. |
+| Access guards | All 10 unit tests passed for authentication, role and ownership checks. | 
 | Altair | Manual checks covered registration errors, login, profile lookup, follow, unfollow and both connection lists. |
 
-The manual walkthrough is not an automated test suite. **V-08 is pending:** add unit and API tests for success and failure cases, authentication and ownership, and an end-to-end Flow A test. The last `npm test` script was a placeholder. Check it with `npm pkg get scripts.test`. Test and coverage commands belong here once configured.
+### Automated tests
+
+Run these commands from the repository root. The `pretest` script applies pending migrations to the test database before Jest runs. You do not need to start the API manually.
+
+```bash
+npm test
+npm test -- --coverage
+```
+
+The suite covers successful requests, error cases, authentication, role checks and ownership. The [Flow A test](tests/api/flowA.test.js) verifies registration, login, profile updates and follow relationships from both users' perspectives. The [seeder test](tests/integration/identitySeeder.test.js) uses an in-memory SQLite database.
+
+Latest local run: **50 tests passed across 10 suites**.
+
+| Statements | Branches | Functions | Lines |
+| ---: | ---: | ---: | ---: |
+| 84.93% | 78.64% | 91.83% | 84.54% |
 
 
 ### Other flows and shared deliverables
-
-The following sequences are planned. Their owners will add variables, expected results and failure cases when those APIs are ready.
 
 | Flow | Planned operations | Additional documentation |
 | --- | --- | --- |
@@ -502,7 +519,7 @@ Each person owns a backend module, its tests and part of the frontend. The check
 - [x] V-05 Profile API and nested profile loading
 - [x] V-06 Follow, unfollow, following and followers
 - [x] V-07 Demo accounts, profiles, follows and local database reset
-- [ ] V-08 Automated tests and Flow A verification
+- [x] V-08 Automated tests and Flow A verification
 - [ ] V-33 Frontend: login, registration and app skeleton
 
 ### P2: Activities and analytics
