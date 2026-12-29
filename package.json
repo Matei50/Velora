@@ -9,7 +9,8 @@
     "db:migrate": "sequelize-cli db:migrate --config src/db/config.cjs --migrations-path src/db/migrations",
     "db:migrate:undo": "sequelize-cli db:migrate:undo --config src/db/config.cjs --migrations-path src/db/migrations",
     "db:migrate:status": "sequelize-cli db:migrate:status --config src/db/config.cjs --migrations-path src/db/migrations",
-    "db:seed": "sequelize-cli db:seed:all --config src/db/config.cjs --seeders-path src/db/seeders"
+    "db:seed": "sequelize-cli db:seed:all --config src/db/config.cjs --seeders-path src/db/seeders",
+    "db:reset": "node src/db/reset.js"
   },
   "repository": {
     "type": "git",
