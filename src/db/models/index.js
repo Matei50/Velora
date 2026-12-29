@@ -3,8 +3,6 @@ import User from './User.js';
 import UserProfile from './UserProfile.js';
 import Follow from './Follow.js';
 
-// Define associations
-
 User.hasOne(UserProfile, { 
     foreignKey: 'userId', 
     as: 'profile' 

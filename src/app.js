@@ -2,9 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import { createHandler } from 'graphql-http/lib/use/express';
 import { schema } from './graphql/schema.js';
-import { config } from './config/env.js';
+import env from './config/env.cjs';
 import { getUserFromRequest } from './auth/context.js';
 import { createLoaders } from './graphql/loaders/index.js';
+
+const { config } = env;
 
 const app = express();
 
