@@ -8,7 +8,8 @@
     "dev": "node --watch src/server.js",
     "db:migrate": "sequelize-cli db:migrate --config src/db/config.cjs --migrations-path src/db/migrations",
     "db:migrate:undo": "sequelize-cli db:migrate:undo --config src/db/config.cjs --migrations-path src/db/migrations",
-    "db:migrate:status": "sequelize-cli db:migrate:status --config src/db/config.cjs --migrations-path src/db/migrations"
+    "db:migrate:status": "sequelize-cli db:migrate:status --config src/db/config.cjs --migrations-path src/db/migrations",
+    "db:seed": "sequelize-cli db:seed:all --config src/db/config.cjs --seeders-path src/db/seeders"
   },
   "repository": {
     "type": "git",
@@ -26,6 +27,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dataloader": "^2.2.3",
