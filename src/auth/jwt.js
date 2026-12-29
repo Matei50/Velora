@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
-import { config } from '../config/env.js';
+import env from '../config/env.cjs';
+
+const { config } = env;
 
 export function generateToken(userId) {
     return jwt.sign({ userId }, config.jwtSecret, {

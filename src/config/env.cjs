@@ -1,4 +1,4 @@
-import 'dotenv/config';
+require('dotenv/config');
 
 const requiredVariables = [
     'PORT',
@@ -30,7 +30,7 @@ if (process.env.JWT_SECRET.length < 32) {
     throw new Error('JWT_SECRET must be at least 32 characters long');
 }
 
-export const config = {
+const config = {
     port,
     nodeEnv: process.env.NODE_ENV,
     corsOrigin: process.env.CORS_ORIGIN,
@@ -39,3 +39,5 @@ export const config = {
     jwtSecret: process.env.JWT_SECRET,
     jwtExpiresIn: process.env.JWT_EXPIRES_IN
 };
+
+module.exports = { config };

@@ -1,4 +1,4 @@
-const { config } = require('../config/env.js');
+const { config } = require('../config/env.cjs');
 
 module.exports = {
     development: {

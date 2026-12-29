@@ -1,6 +1,8 @@
 import app from './app.js';
-import { config } from './config/env.js';
+import env from './config/env.cjs';
 import { sequelize } from './db/sequelize.js';
+
+const { config } = env;
 
 try {
     await sequelize.authenticate();
