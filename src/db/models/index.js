@@ -2,6 +2,8 @@ import { sequelize } from '../sequelize.js';
 import User from './User.js';
 import UserProfile from './UserProfile.js';
 import Follow from './Follow.js';
+import Activity from './Activity.js';
+import Goal from './Goal.js';
 
 User.hasOne(UserProfile, { 
     foreignKey: 'userId', 
@@ -27,4 +29,24 @@ User.belongsToMany(User, {
     as: 'followers'
 });
 
-export { sequelize, User, UserProfile, Follow };
+User.hasMany(Activity, {
+    foreignKey: 'userId',
+    as: 'activities'
+});
+
+Activity.belongsTo(User, {
+    foreignKey: 'userId',
+    as: 'author'
+});
+
+User.hasMany(Goal, {
+    foreignKey: 'userId',
+    as: 'goals'
+});
+
+Goal.belongsTo(User, {
+    foreignKey: 'userId',
+    as: 'user'
+});
+
+export { sequelize, User, UserProfile, Follow, Activity, Goal };
