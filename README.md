@@ -16,9 +16,9 @@ Velora is a fitness and social tracking platform.
 
 | Feature | What users can do | Status |
 | --- | --- | --- |
-| Accounts | Register, log in and see their own account details. | API implemented |
-| Profiles | View a public profile and edit their own profile. | API implemented |
-| Social connections | Follow and unfollow users, see who they follow and who follows them. | API implemented |
+| Accounts | Register, log in and see their own account details. | API and frontend implemented |
+| Profiles | View a public profile and edit their own profile. | API implemented; own profile page in the frontend |
+| Social connections | Follow and unfollow users, see who they follow and who follows them. | API implemented; lists on the profile page |
 | Activities | Record runs, rides and walks with distance, duration and pace. | Planned |
 | Goals and statistics | Set distance goals and view totals for a selected period. | Planned |
 | Challenges | Join challenges and compete on a leaderboard. | Planned |
@@ -35,8 +35,9 @@ Velora is a fitness and social tracking platform.
 | Authentication | JWT, bcrypt |
 | Nested data | DataLoader |
 | Demo data | `@faker-js/faker` |
-| Testing | Jest, Supertest |
-| Planned | React, Vite, `graphql-ws`, Docker Compose |
+| Frontend | React, Vite, React Router (in `web/`) |
+| Testing | Jest, Supertest (backend) |
+| Planned | `graphql-ws`, Docker Compose |
 
 ## Architecture
 
@@ -44,7 +45,9 @@ The Express app serves GraphQL at `/graphql`. The request context holds the auth
 
 ```mermaid
 flowchart LR
-    Client["Altair / future React app"] --> API["Express + GraphQL"]
+    Browser["React app"] --> Vite["Vite dev server"]
+    Vite -->|"/graphql"| API["Express + GraphQL"]
+    Altair["Altair"] --> API
     API --> Context["Request context"]
     Context --> Resolvers["Resolvers"]
     Resolvers --> Services["Services"]
@@ -62,6 +65,9 @@ flowchart LR
 | `src/graphql/` | Define the schema, inputs, output types, queries, mutations and loaders. |
 | `src/services/` | Register and authenticate users, update profiles and manage follows. |
 | `src/db/` | Configure SQLite, define models, run migrations, seed and reset databases. |
+| `web/src/graphql/` | Send GraphQL requests and define the frontend operations. |
+| `web/src/context/` | Hold the signed-in user and token in memory. |
+| `web/src/components/`, `web/src/pages/` | Define the layouts, route protection and screens. |
 
 ## Quick start
 
@@ -102,21 +108,60 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 | `JWT_SECRET` | Locally generated value | Signs and verifies tokens. |
 | `JWT_EXPIRES_IN` | `1h` | Example token lifetime. Keep the template value if already set. |
 
-### 3. Prepare the development database
+### 3. Prepare the development database (first time only)
 
 On a fresh clone, run the migrations and seed the demo accounts once. If you already have data, check the migration status and skip the seed command if the demo accounts exist.
 
 ```bash
 npm run db:migrate -- --env development
 npm run db:seed -- --env development
+```
+
+### 4. Run the backend and the frontend
+
+Use two PowerShell terminals, both opened in the repository root.
+
+**First time**, after steps 1–3:
+
+```powershell
+# Terminal 1: backend
 npm run dev
 ```
 
-Use `npm start` to run the server without watch mode. Stop it with `Ctrl+C`.
+```powershell
+# Terminal 2: frontend
+cd web
+npm ci
+npm run dev
+```
 
-### 4. Check the API
+**Every day after that:**
 
-**Available on `feature/identity-profile`:** the GraphQL API for accounts, profiles and follow relationships, with SQLite migrations, demo data and a local reset command. You can try it in Altair without a frontend.
+```powershell
+# Terminal 1: backend
+npm run dev
+```
+
+```powershell
+# Terminal 2: frontend
+cd web
+npm run dev
+```
+
+Do not seed or reset the database on each start. After pulling changes, run `npm ci` again in the folder whose `package-lock.json` changed, and `npm run db:migrate -- --env development` from the root if there are new migrations.
+
+Stop each server with `Ctrl+C`. To run the backend without watch mode, use `npm start` in Terminal 1.
+
+| Address | Default URL |
+| --- | --- |
+| Frontend | `http://localhost:5173` |
+| GraphQL endpoint | `http://localhost:3000/graphql` |
+
+The frontend sends its requests to `/graphql` on its own address. The Vite development server forwards them to Express at `http://localhost:<PORT>`, using `PORT` from the root `.env` or `3000` if it is not set. Restart both servers after changing `PORT`. The proxy is set in [`web/vite.config.js`](web/vite.config.js). If port `5173` is busy, Vite picks another one and prints the URL in the terminal.
+
+### 5. Check the API
+
+**Available on `feature/identity-profile`:** the GraphQL API for accounts, profiles and follow relationships, with SQLite migrations, demo data and a local reset command. The React frontend covers registration, login, the signed-in layout and the user's own profile. Dashboard, Feed and Challenges have routes but no content yet. You can also try the API in Altair without the frontend.
 
 In Altair, set the method to `POST` and the endpoint to `http://localhost:3000/graphql`. Use the port from your `.env` if you changed it.
 
@@ -471,7 +516,7 @@ The Altair endpoint stays the same. The server environment, not the Altair tab, 
 | Access guards | All 10 unit tests passed for authentication, role and ownership checks. | 
 | Altair | Manual checks covered registration errors, login, profile lookup, follow, unfollow and both connection lists. |
 
-### Automated tests
+### Backend tests and coverage
 
 Run these commands from the repository root. The `pretest` script applies pending migrations to the test database before Jest runs. You do not need to start the API manually.
 
@@ -489,6 +534,31 @@ Latest local run: **50 tests passed across 10 suites**.
 | 84.93% | 78.64% | 91.83% | 84.54% |
 
 
+### Frontend verification
+
+Run this command from `web/`, not from the repository root:
+
+```powershell
+cd web
+npm run build
+```
+
+| Check | Command in `web/` |
+| --- | --- |
+| Production build | `npm run build` writes the result to `web/dist/`. |
+| Lint | Not available. `web/package.json` has no `lint` script. |
+| Automated tests | Not available. `web/package.json` has no `test` script. |
+
+**Manual check.** Start both servers as described in [Quick start](#quick-start). Registration creates a real account in the selected database. To keep it out of the development data, [run the API against the test database](#run-the-api-against-the-test-database).
+
+1. **Register:** open `http://localhost:5173/register` and create an account with a password of at least 10 characters. You should return to `/login` with a confirmation message.
+2. **Log in:** use the same email and password.
+3. **Dashboard:** you should land on `/dashboard`, with the shared header at the top. The area below it is empty for now.
+4. **Log out:** select **Log out**. You should return to `/login`.
+5. **Protected route:** open `http://localhost:5173/dashboard` while signed out. You should be redirected to `/login`.
+
+Refreshing the page signs you out, and you need to log in again. This is expected: the session is stored only in memory, not in cookies or browser storage.
+
 ### Other flows and shared deliverables
 
 | Flow | Planned operations | Additional documentation |
@@ -497,7 +567,7 @@ Latest local run: **50 tests passed across 10 suites**.
 | C · Challenges and leaderboard (P3) | `CreateChallenge` → `JoinChallenge` → `CreateActivity` → `ChallengeDetails` → `Leaderboard` | Full ER diagram and challenge design decisions |
 | D · Feed and notifications (P4) | `NotificationReceived` → `Feed` → `LikeActivity` → `AddComment` → `MyNotifications` → `MarkNotificationRead` | Docker commands, generated GraphQL SDL and exported Altair collection |
 
-Frontend startup, automated tests, coverage and Docker commands are not part of the current identity setup.
+Docker commands and automated frontend tests are not available yet.
 
 ## Who does what
 
@@ -520,7 +590,7 @@ Each person owns a backend module, its tests and part of the frontend. The check
 - [x] V-06 Follow, unfollow, following and followers
 - [x] V-07 Demo accounts, profiles, follows and local database reset
 - [x] V-08 Automated tests and Flow A verification
-- [ ] V-33 Frontend: login, registration and app skeleton
+- [x] V-33 Frontend: login, registration and app skeleton
 
 ### P2: Activities and analytics
 
