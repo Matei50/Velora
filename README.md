@@ -551,6 +551,12 @@ npm run build
 
 **Manual check.** Start both servers as described in [Quick start](#quick-start). Registration creates a real account in the selected database. To keep it out of the development data, [run the API against the test database](#run-the-api-against-the-test-database).
 
+#### Screenshots
+
+![Velora login screen](docs/screenshots/Login.png)
+
+![Velora profile screen](docs/screenshots/Profile.png)
+
 1. **Register:** open `http://localhost:5173/register` and create an account with a password of at least 10 characters. You should return to `/login` with a confirmation message.
 2. **Log in:** use the same email and password.
 3. **Dashboard:** you should land on `/dashboard`, with the shared header at the top. The area below it is empty for now.
