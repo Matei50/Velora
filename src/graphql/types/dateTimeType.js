@@ -87,6 +87,14 @@ const DateTimeType = new GraphQLScalarType({
       });
     }
 
+    const year = value.getUTCFullYear();
+
+    if (year < 1 || year > 9999) {
+      throw new GraphQLError('DateTime year must be between 0001 and 9999.', {
+        extensions: { code: 'INTERNAL_SERVER_ERROR' },
+      });
+    }
+
     return value.toISOString();
   },
 });
