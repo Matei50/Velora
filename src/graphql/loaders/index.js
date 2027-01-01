@@ -1,6 +1,6 @@
 import DataLoader from 'dataloader';
 import { Op } from 'sequelize';
-import { UserProfile } from '../../db/models/index.js';
+import { UserProfile, User } from '../../db/models/index.js';
 
 export function createLoaders() {
   const profileByUserIdLoader = new DataLoader(async (userIds) => {
@@ -15,5 +15,17 @@ export function createLoaders() {
     return userIds.map((id) => byUserId.get(id) ?? null);
   });
 
-  return { profileByUserIdLoader };
+  const userByIdLoader = new DataLoader(async (userIds) => {
+    const normalizedIds = userIds.map(Number);
+    const users = await User.findAll({
+      where: { id: { [Op.in]: normalizedIds } },
+      attributes: ['id'],
+    });
+
+    const byId = new Map(users.map((user) => [user.id, user]));
+
+    return normalizedIds.map((id) => byId.get(id) ?? null);
+  });
+
+  return { profileByUserIdLoader, userByIdLoader };
 }
