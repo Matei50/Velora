@@ -1,9 +1,21 @@
-import { expect, test } from '@jest/globals';
-import {
+import { beforeEach, expect, jest, test } from '@jest/globals';
+
+const activityCreate = jest.fn();
+
+jest.unstable_mockModule('../../src/db/models/index.js', () => ({
+  Activity: { create: activityCreate },
+}));
+
+const {
   ActivityValidationError,
   calculateAveragePaceSecondsPerKm,
   validateActivityInput,
-} from '../../src/services/activityService.js';
+  createActivity,
+} = await import('../../src/services/activityService.js');
+
+beforeEach(() => {
+  jest.resetAllMocks();
+});
 
 test('calculates average pace as seconds per kilometer', () => {
   expect(calculateAveragePaceSecondsPerKm(1800, 5.2)).toBe(346.2);
@@ -203,4 +215,76 @@ test('partial validation preserves supplied fields and does not mutate input', (
 
   expect(result).toEqual({ durationSeconds: 1200, startedAt });
   expect(input).toEqual({ durationSeconds: 1200, startedAt });
+});
+
+test('createActivity creates one activity with userId and default private visibility', async () => {
+  const created = { id: 10, ...validActivity, visibility: 'private', userId: 7 };
+  activityCreate.mockResolvedValue(created);
+  const input = { ...validActivity };
+
+  const result = await createActivity(7, input);
+
+  expect(result).toBe(created);
+  expect(activityCreate).toHaveBeenCalledTimes(1);
+  expect(activityCreate).toHaveBeenCalledWith({
+    ...validActivity,
+    visibility: 'private',
+    userId: 7,
+  });
+  expect(input).toEqual(validActivity);
+  expect(Object.keys(input)).toEqual(Object.keys(validActivity));
+  expect(Object.keys(activityCreate.mock.calls[0][0]).sort()).toEqual([
+    'distanceKm',
+    'durationSeconds',
+    'sport',
+    'startedAt',
+    'userId',
+    'visibility',
+  ]);
+});
+
+test('createActivity keeps explicit public visibility and returns the instance', async () => {
+  const created = { id: 11 };
+  activityCreate.mockResolvedValue(created);
+  const input = { ...validActivity, visibility: 'public' };
+
+  const result = await createActivity(7, input);
+
+  expect(result).toBe(created);
+  expect(activityCreate).toHaveBeenCalledWith({
+    ...validActivity,
+    visibility: 'public',
+    userId: 7,
+  });
+  expect(input).toEqual({ ...validActivity, visibility: 'public' });
+});
+
+test.each([
+  ['invalid sport', { ...validActivity, sport: 'swim' }],
+  ['zero distance', { ...validActivity, distanceKm: 0 }],
+  ['negative duration', { ...validActivity, durationSeconds: -1 }],
+  ['invalid date', { ...validActivity, startedAt: '2026-12-01T00:00:00.000Z' }],
+  ['supplied userId', { ...validActivity, userId: 99 }],
+  ['unknown field', { ...validActivity, createdAt: new Date() }],
+])('createActivity rejects %s without calling Activity.create', async (_, input) => {
+  await expect(createActivity(7, input)).rejects.toThrow(ActivityValidationError);
+  expect(activityCreate).not.toHaveBeenCalled();
+});
+
+test.each([0, -1, 1.5, '7', null, undefined])(
+  'createActivity rejects invalid userId %p',
+  async (userId) => {
+    await expect(createActivity(userId, { ...validActivity }))
+      .rejects.toThrow(ActivityValidationError);
+    expect(activityCreate).not.toHaveBeenCalled();
+  }
+);
+
+test('createActivity propagates database errors', async () => {
+  const databaseError = new Error('Database failure');
+  activityCreate.mockRejectedValue(databaseError);
+
+  await expect(createActivity(7, { ...validActivity }))
+    .rejects.toBe(databaseError);
+  expect(activityCreate).toHaveBeenCalledTimes(1);
 });

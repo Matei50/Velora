@@ -1,3 +1,5 @@
+import { Activity } from '../db/models/index.js';
+
 export class ActivityValidationError extends Error {}
 
 export function calculateAveragePaceSecondsPerKm(durationSeconds, distanceKm) {
@@ -97,4 +99,14 @@ export function validateActivityInput(input, { partial = false } = {}) {
 
   calculateAveragePaceSecondsPerKm(validated.durationSeconds, validated.distanceKm);
   return validated;
+}
+
+export async function createActivity(userId, input) {
+  if (!Number.isInteger(userId) || userId <= 0) {
+    throw new ActivityValidationError('User ID must be a positive integer.');
+  }
+
+  const validated = validateActivityInput(input);
+
+  return Activity.create({ ...validated, userId });
 }
